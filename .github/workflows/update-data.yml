@@ -15,18 +15,18 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
+      - name: Get the website files
+        run: git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" site
       - name: Update headroom-data.json
         id: run
         continue-on-error: true
-        run: python scripts/update_data.py
+        working-directory: site
+        run: python3 scripts/update_data.py
       - name: Save and publish if changed
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        working-directory: site
         run: |
           if git diff --quiet; then
             echo "No changes to publish"
