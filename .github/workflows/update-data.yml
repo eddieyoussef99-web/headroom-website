@@ -1,0 +1,45 @@
+name: Update economic data
+
+on:
+  schedule:
+    # Every day at 12:15pm and 4:15pm Sydney summer time (11:15am and 3:15pm in winter):
+    # after ABS releases (11:30am) and RBA decisions (2:30pm).
+    - cron: '15 1 * * *'
+    - cron: '15 5 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Update headroom-data.json
+        id: run
+        continue-on-error: true
+        run: python scripts/update_data.py
+      - name: Save and publish if changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet; then
+            echo "No changes to publish"
+          else
+            git config user.name "Headroom data bot"
+            git config user.email "hello@getheadroom.com.au"
+            git add headroom-data.json
+            git commit -m "Update economic data"
+            git push
+            gh api --method POST "repos/${{ github.repository }}/pages/builds" || true
+          fi
+      - name: Report problems
+        if: steps.run.outcome == 'failure'
+        run: |
+          echo "Some figures could not be updated. Previous figures were kept. See the 'Update headroom-data.json' step above."
+          exit 1
