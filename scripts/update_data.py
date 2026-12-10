@@ -152,7 +152,9 @@ def label(row, name):
 def ok(row, dim, want):
     if dim == 'INDEX':
         return label(row, dim) == want  # exact, so 'Housing' doesn't match other housing series
-    if isinstance(want, list):
+    if isinstance(want, tuple):  # any of these exact labels
+        return label(row, dim) in want
+    if isinstance(want, list):  # all of these words
         return all(w in col(row, dim) for w in want)
     return want in col(row, dim)
 
@@ -201,7 +203,8 @@ def describe(rows, dataflow):
 
 def update_cpi(data):
     rows = abs_rows('CPI', 4)
-    base = {'MEASURE': ['corresponding', 'previous year'], 'TSEST': 'original', 'REGION': 'eight capital', 'FREQ': 'month'}
+    base = {'MEASURE': ['previous year'], 'TSEST': 'original',
+            'REGION': ('australia', 'weighted average of eight capital cities'), 'FREQ': 'month'}
     found = {}
     for key, idx in [('cpi', 'all groups cpi'), ('food', 'food and non-alcoholic beverages'), ('housing', 'housing'), ('transport', 'transport')]:
         m = dict(base)
@@ -220,7 +223,7 @@ def update_cpi(data):
 
 def update_wpi(data):
     rows = abs_rows('WPI', 9)
-    m = {'MEASURE': ['corresponding', 'previous year'], 'INDEX': 'total hourly rates of pay excluding bonuses', 'SECTOR': 'private and public',
+    m = {'MEASURE': ['previous year'], 'INDEX': 'total hourly rates of pay excluding bonuses', 'SECTOR': 'private and public',
          'INDUSTRY': 'all industries', 'TSEST': 'seasonally adjusted', 'REGION': 'australia'}
     res = latest(rows, m)
     if not res or not in_range(res[1], -5, 20):
