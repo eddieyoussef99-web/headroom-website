@@ -126,10 +126,20 @@ def abs_rows(dataflow, months_back):
 
 
 def col(row, name):
-    """Value of a dimension column, label part lower-cased. Works whether headers are 'MEASURE' or 'MEASURE: Measure'."""
-    for k, v in row.items():
+    """Code and label for a dimension, lower-cased, as 'code: label'.
+    Handles both ABS layouts: 'MEASURE: Measure' headers with '3: Label' cells,
+    or separate columns ('MEASURE' = '3' followed by 'Measure' = 'Label')."""
+    keys = list(row.keys())
+    for i, k in enumerate(keys):
         if k and k.split(':')[0].strip().upper() == name:
-            return (v or '').lower()
+            v = (row.get(k) or '').strip()
+            if ': ' not in v and i + 1 < len(keys):
+                nxt = keys[i + 1] or ''
+                if nxt and not nxt.isupper() and nxt.split(':')[0].strip().upper() != nxt.split(':')[0].strip():
+                    lab = (row.get(nxt) or '').strip()
+                    if lab:
+                        v = f'{v}: {lab}'
+            return v.lower()
     return ''
 
 
@@ -181,6 +191,14 @@ def next_release(known, ref_year, ref_month, lag_months):
     return f'{MON[m - 1]} {y}'
 
 
+def describe(rows, dataflow):
+    """Printed to the log when figures can't be matched, so the format can be checked."""
+    if not rows:
+        return f'{dataflow}: the ABS returned no rows'
+    sample = {k: v for k, v in list(rows[0].items())[:16]}
+    return f'{dataflow}: {len(rows)} rows; columns {list(rows[0].keys())}; first row {sample}'
+
+
 def update_cpi(data):
     rows = abs_rows('CPI', 4)
     base = {'MEASURE': ['corresponding', 'previous year'], 'TSEST': 'original', 'REGION': 'eight capital', 'FREQ': 'month'}
@@ -190,6 +208,7 @@ def update_cpi(data):
         m['INDEX'] = idx
         res = latest(rows, m)
         if not res or not in_range(res[1], -10, 30):
+            print(describe(rows, 'CPI'))
             raise ValueError(f'CPI {key}: missing or out of range ({res})')
         found[key] = res
     per = found['cpi'][0]
@@ -205,6 +224,7 @@ def update_wpi(data):
          'INDUSTRY': 'all industries', 'TSEST': 'seasonally adjusted', 'REGION': 'australia'}
     res = latest(rows, m)
     if not res or not in_range(res[1], -5, 20):
+        print(describe(rows, 'WPI'))
         raise ValueError(f'WPI: missing or out of range ({res})')
     y, mth = period_label(res[0], quarterly=True)
     data['wpi'] = round(res[1], 1)
