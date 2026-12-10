@@ -1,8 +1,8 @@
 {
-  "updated": "25 Nov 2026",
+  "updated": "8 Dec 2026",
   "cash": 4.85,
   "cashYearAgo": 3.6,
-  "cashNote": "Raised 0.25% on 3 Nov",
+  "cashNote": "Held on 8 Dec",
   "cpi": 4.9,
   "cpiNote": "Year to Oct, ABS",
   "wpi": 3.5,
@@ -13,14 +13,63 @@
   "nextCpi": "Wed 6 Jan",
   "nextWpi": "Feb 2027",
   "history": [
-    { "label": "Start of 2026", "rate": 3.6 },
-    { "label": "Feb", "rate": 3.85 },
-    { "label": "Mar", "rate": 4.1 },
-    { "label": "May", "rate": 4.35 },
-    { "label": "Sep", "rate": 4.6 },
-    { "label": "Nov", "rate": 4.85 }
+    {
+      "label": "Start of 2026",
+      "rate": 3.6
+    },
+    {
+      "label": "Feb",
+      "rate": 3.85
+    },
+    {
+      "label": "Mar",
+      "rate": 4.1
+    },
+    {
+      "label": "May",
+      "rate": 4.35
+    },
+    {
+      "label": "Sep",
+      "rate": 4.6
+    },
+    {
+      "label": "Nov",
+      "rate": 4.85
+    }
   ],
   "rbaDecisions": [
-    { "iso": "2026-12-08T03:30:00Z", "label": "Tue 8 Dec, 2:30pm" }
+    {
+      "iso": "2027-02-09T03:30:00Z",
+      "label": "Tue 9 Feb, 2:30pm"
+    },
+    {
+      "iso": "2027-03-23T03:30:00Z",
+      "label": "Tue 23 Mar, 2:30pm"
+    },
+    {
+      "iso": "2027-05-04T04:30:00Z",
+      "label": "Tue 4 May, 2:30pm"
+    },
+    {
+      "iso": "2027-06-22T04:30:00Z",
+      "label": "Tue 22 Jun, 2:30pm"
+    },
+    {
+      "iso": "2027-08-10T04:30:00Z",
+      "label": "Tue 10 Aug, 2:30pm"
+    },
+    {
+      "iso": "2027-09-28T04:30:00Z",
+      "label": "Tue 28 Sep, 2:30pm"
+    },
+    {
+      "iso": "2027-11-02T03:30:00Z",
+      "label": "Tue 2 Nov, 2:30pm"
+    },
+    {
+      "iso": "2027-12-14T03:30:00Z",
+      "label": "Tue 14 Dec, 2:30pm"
+    }
   ]
 }
